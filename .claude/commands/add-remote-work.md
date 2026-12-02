@@ -7,11 +7,20 @@ Add my **work** GitHub remote to this repo.
 GitHub owner/org: `am-jcsernik`
 
 Ask me for the repository name if I haven't already given it, and ask whether I
-want **HTTPS** or **SSH** (default to whatever this repo's other remotes already
+want **SSH** or **HTTPS** (default to whatever this repo's other remotes already
 use; if none, ask). Then:
 1. Build the URL:
-   - HTTPS: `https://github.com/am-jcsernik/<repo>.git`
    - SSH:   `git@github.com:am-jcsernik/<repo>.git`
+   - HTTPS: `https://github.com/am-jcsernik/<repo>.git`
+
+   Use the SSH host exactly as written: `github.com` is the `~/.ssh/config`
+   alias whose key is this account's, so the URL itself decides which account
+   pushes. Never swap it for plain `github.com` to "tidy" it -- that silently
+   pushes as whichever account the default key belongs to. Over HTTPS the
+   account is whatever git's credential helper answers with, which the URL
+   does not control. Before the first push over SSH, run
+   `ssh -T git@github.com` and confirm the account it greets is the one
+   this remote belongs to.
 2. Run `git remote get-url origin` to check whether `origin` already exists.
    - If `origin` is free, add it as `origin`.
    - If `origin` is taken, add it as `work` instead and tell me which name you used.
