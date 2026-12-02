@@ -14,6 +14,26 @@ name the one question they may still ask; nothing else asks.)
    update `docs/ARCHITECTURE.md` if this session changed the system's shape
    (components, data flow, external dependencies, deploy shape) -- no other
    step writes it, so drift there is silent.
+   <!-- kit:front-matter begin -->
+   Front matter: `docs/STATE.md` opens at byte 0 with this block -- create it
+   above `# Project State` if missing, otherwise refresh EVERY field:
+   ```
+   ---
+   status: "active"
+   goal: "one line, what we're trying to land"
+   next: "one line, the very next action"
+   blocked_on: ""
+   updated: "2026-11-22T10:15:00.0000000-05:00"
+   ---
+   ```
+   All five keys, in this order. `status` is active, paused, blocked or done,
+   and is `blocked` exactly when `blocked_on` is non-empty. Every value goes in
+   double quotes on one line; write `"` as `\"` and `\` as `\\`. Get `updated`
+   by running `Get-Date -Format o` in PowerShell (from bash:
+   `powershell -NoProfile -Command "Get-Date -Format o"`) and paste its output
+   exactly -- never write or copy a timestamp yourself. Nothing else goes in
+   the block: no comments, no other keys. No BOM: `---` is the first 3 bytes.
+   <!-- kit:front-matter end -->
 2. COMMIT: stage everything; imperative subject, body explains why.
 3. PUSH: push the current branch to its remote, setting upstream if needed.
 4. DEPLOY: run the deploy procedure documented in CLAUDE.md "Project-specific

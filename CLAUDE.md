@@ -61,6 +61,21 @@
   runs locally and in ACA. Note the eventual ACA shape in `docs/ARCHITECTURE.md`.
 - **UX vs function:** Functionality beats look-and-feel, but good UX is expected
   where it doesn't cost function.
+- **Sourcing:** No product capability, version, limit, setting, licensing term
+  or price is stated from memory. Cite the vendor's current documentation (URL
+  and retrieval date) or mark the line UNVERIFIED. Undocumented means "needs
+  testing", never "yes". Prices also note that list pricing may differ from
+  contracted pricing.
+- **Buy before build:** Before proposing a custom build, name the mature
+  products that already cover the requirement, with tradeoffs, and why they
+  were ruled out. Include maintenance and support burden in any build
+  recommendation.
+- **Client-facing output:** Every external fact in a client deliverable carries
+  a source or an explicit UNVERIFIED flag, and the flags are listed for review
+  before it ships.
+- **PowerShell deliverables:** comment-based help on public functions,
+  `Get-Verb`-compliant verb-noun names, Pester tests for non-trivial logic,
+  and tested under Windows PowerShell 5.1 as well as PowerShell 7.
 
 ## Architecture
 See `docs/ARCHITECTURE.md`. Do not restate it here -- keep this file stable.

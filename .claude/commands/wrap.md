@@ -26,6 +26,26 @@ Steps:
    refresh Current goal, Status (done / in progress / next), and Active context
    (files in flight, key facts the next session needs); write a concrete
    "Next session should start by" list.
+   <!-- kit:front-matter begin -->
+   Front matter: `docs/STATE.md` opens at byte 0 with this block -- create it
+   above `# Project State` if missing, otherwise refresh EVERY field:
+   ```
+   ---
+   status: "active"
+   goal: "one line, what we're trying to land"
+   next: "one line, the very next action"
+   blocked_on: ""
+   updated: "2026-11-22T10:15:00.0000000-05:00"
+   ---
+   ```
+   All five keys, in this order. `status` is active, paused, blocked or done,
+   and is `blocked` exactly when `blocked_on` is non-empty. Every value goes in
+   double quotes on one line; write `"` as `\"` and `\` as `\\`. Get `updated`
+   by running `Get-Date -Format o` in PowerShell (from bash:
+   `powershell -NoProfile -Command "Get-Date -Format o"`) and paste its output
+   exactly -- never write or copy a timestamp yourself. Nothing else goes in
+   the block: no comments, no other keys. No BOM: `---` is the first 3 bytes.
+   <!-- kit:front-matter end -->
 2. Append any architectural or trade-off decisions made this session to
    `docs/DECISIONS.md` (dated, ADR-style, newest at top, next ADR number).
    The template ships its example ADR-0001 commented out, so a project's FIRST
