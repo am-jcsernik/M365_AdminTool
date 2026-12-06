@@ -11,7 +11,7 @@ path does not exist, name it and stop.
 
 **Several paths -> MULTI-BUNDLE MODE** (the section near the end): every path
 must be an archive, and they are bundles of ONE project, given oldest chat first.
-**One path** -> the format rules below, exactly as before.
+**One path** -> the format rules below.
 
 Detect the format:
 - `.tar.gz` / `.tgz` / `.tar` / `.zip` -> ARCHIVE MODE (produced by the kit's
@@ -21,13 +21,24 @@ Detect the format:
 
 ## Archive mode
 
+### A fresh folder for THIS run
+Every archive run -- one archive or several -- works in a NEW folder of its
+own, `$env:TEMP\handoff-ingest\<yyyyMMdd-HHmmss>` (the run's start time) --
+called `<run>` below. If that folder already exists, stop and say so; never
+extract into, reuse or clean a folder from an earlier run. Leftovers from
+earlier runs would otherwise mix into this one: a stale file reads as "present
+but unlisted", and a stale superseded copy sits where I go to compare. Report
+any earlier folders you see under `handoff-ingest\` and leave them alone.
+
 ### Phase 1a -- inspect WITHOUT extracting into the project
 1. List the archive contents first (`tar -tzf` for tar archives, `Expand-Archive`
    listing or equivalent for .zip). Never extract straight into the project directory.
 2. REJECT the archive and stop if any entry has an absolute path, contains a `..`
    segment, or is a symlink or device file. Report the offending entries. This is a
    path-traversal guard -- do not work around it.
-3. Extract to a temp directory outside the project (e.g. `$env:TEMP\handoff-ingest`).
+3. Extract into `<run>` (above) -- never into the project, and never straight
+   into `handoff-ingest\` itself. In multi-bundle mode each archive gets its own
+   folder under `<run>` instead (see there).
 4. Expect this layout: `handoff/HANDOFF.md`, `handoff/manifest.json`,
    `handoff/files/...`, `handoff/at-risk.md`. If the layout differs, adapt and say
    how you interpreted it. A manifest with `"bundle": "project"` is a PROJECT
@@ -89,7 +100,7 @@ truncated or elided ("...", "rest unchanged", "same as above"). Same approval ga
    in `docs/DECISIONS.md` or `docs/ARCHITECTURE.md`.
 6. If the handoff names dependencies, tell me the install commands. Do not install
    anything yourself.
-7. Tell me the temp extraction path so I can delete it when satisfied. Never
+7. Tell me the run folder `<run>` so I can delete it when satisfied. Never
    delete the source archive unasked -- and if it lives in `_drop/`, end this
    same reply with the transfer-point disposition question: keep it (name the
    destination it would be filed to; filing is a write and needs authorization)
@@ -111,14 +122,10 @@ project pass (Project-Pass-Prompt.md). Design: ADR-0118 and the kit's
   it carries no `files/`, so it never takes part in "newest wins". More than one
   project pass: say so and stop.
 
-### A fresh folder for THIS run
-Every multi-bundle run works in a NEW folder of its own,
-`$env:TEMP\handoff-ingest\<yyyyMMdd-HHmmss>` (the run's start time) -- called
-`<run>` below. If that folder already exists, stop and say so; never extract
-into, reuse or clean a folder from an earlier run. Leftovers from earlier runs
-would otherwise mix into this one: a stale file reads as "present but
-unlisted", and a stale superseded copy sits where I go to compare. Report any
-earlier folders you see under `handoff-ingest\` and leave them alone.
+### The run folder
+A multi-bundle run has ONE `<run>` folder, made by Archive mode's "A fresh
+folder for THIS run": every archive's extraction and the `superseded` copies
+go under it.
 
 ### Phase 1a, for EVERY archive, before any merging
 1. Run Archive mode Phase 1a (steps 1-5) on each archive, each extracted to its
