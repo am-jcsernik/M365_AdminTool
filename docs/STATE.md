@@ -1,5 +1,12 @@
+---
+status: "active"
+goal: "No active epic; v12.3.0 live, backlog clear"
+next: "Jim: open /api/config live and confirm me.adminVia includes global-admin-role"
+blocked_on: ""
+updated: "2026-12-06T17:36:32.0952663-05:00"
+---
 # Project State
-_Last updated: 2026-07-17 -- session 11_
+_Last updated: 2026-12-06 -- session 12_
 
 > **Authorization context (read first):** This project administers Jim's *own*
 > M365 tenant (`am.consulting`), where he is Director of Technology and authorized
@@ -112,14 +119,17 @@ tool-admin (ADR-0016) shipped + validated (session 11).
   m365-admin-reports:latest .` then `az containerapp update -n m365-admin-reports -g
   rg-m365admin --image …:<v>`.
 
-## Commit status (session 7 — committed)
-- All of session 7's v12.1.4 code is committed on `main` @ `4870eaf`
-  ("feat: app-only Exchange orgDomain + grant hardening (v12.1.4)"): `server.js`,
-  `public/index.html`, `deploy/Grant-ExoAppOnlyRole.ps1`, `package.json`,
-  `CHANGELOG.md`, `docs/STATE.md`, `docs/DECISIONS.md`. Working tree clean.
-- **Deploy drift (still open):** the deployed rev `0000008` was built BEFORE the
-  banner edit, so the live UI still shows the old Exchange banner text; the fix
-  lands with the next deploy (the ADR-0011 work will redeploy anyway).
+## Local Docker (session 12 — cleaned up)
+- Removed the local `m365_admintool` compose project from Docker Desktop: the
+  stopped container `m365-admin-reports`, network `m365_admintool_default`, and
+  images `m365_admintool-m365-reports:latest` + `m365-admin-reports:11.12.0`
+  (both 4 months old). No volumes existed; `/app/data` was a bind mount, so
+  `C:\Claude\M365_AdminTool\data` is intact. A local run now needs
+  `docker compose up --build`. The live ACA app was not touched.
+- (Removed the stale "session 7 commit status / deploy drift on rev `0000008`"
+  section — superseded by every deploy since, now rev `--0000013`.)
+- Untracked kit-sync backups (`.claude/commands/*.bak-*`, 13 files) are left
+  in place, not committed — prune or gitignore them at Jim's discretion.
 
 ## Azure config that IS correct — leave alone
 - App `Exchange.ManageAsApp` consented; EXO SP registered (AppId 25407385… ↔ objectId
