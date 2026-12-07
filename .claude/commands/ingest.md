@@ -30,15 +30,41 @@ earlier runs would otherwise mix into this one: a stale file reads as "present
 but unlisted", and a stale superseded copy sits where I go to compare. Report
 any earlier folders you see under `handoff-ingest\` and leave them alone.
 
+### Names that differ only by case
+Windows ignores case in file names, so two entries such as
+`files/mail/RE__x.msg` and `files/mail/Re__x.msg` land on ONE file: a plain
+extract keeps whichever came last and reports success. Measured (ADR-0126):
+Windows `tar.exe` lost one of two such files with exit 0, and asked for one
+entry BY NAME it returned the OTHER entry's contents -- it matches names
+ignoring case. **Never use Windows `tar.exe` to pull an entry out by name.**
+1. **Detect at listing, before extracting.** Compare every entry's FULL path
+   ignoring case. Entries equal ignoring case but not exactly equal form a
+   COLLISION GROUP. Entries that differ only in a FOLDER's case (`Docs/a.md`,
+   `docs/b.md`) lose nothing -- the folders merge -- so note them and go on.
+2. **Keep every file.** Extract each entry of a group on its own, with a
+   reader that matches names EXACTLY -- Python's `tarfile` or `zipfile` (run
+   `python -I`), or Git Bash's GNU `tar` -- to `case-collisions\<k>\<path>`
+   inside the folder that archive is extracted to, `<k>` being the entry's
+   position in the group, and check each file's size against the listing. If
+   no exact-name reader is available, stop and say so. A plain extract leaves
+   ONE file at a group's path, and which member it is cannot be known: never
+   place that file, only the copies under `case-collisions`.
+3. **Name them at the gate.** Phase 1b lists every group; ask me to name each
+   file. Propose: the first listed keeps its name, the others get `__case2`,
+   `__case3` ... before the extension (`Re__x__case2.msg`). Place each under the
+   name I approve -- never one over another.
+
 ### Phase 1a -- inspect WITHOUT extracting into the project
 1. List the archive contents first (`tar -tzf` for tar archives, `Expand-Archive`
    listing or equivalent for .zip). Never extract straight into the project directory.
+   Check the listing for names that differ only by case (above) BEFORE extracting.
 2. REJECT the archive and stop if any entry has an absolute path, contains a `..`
    segment, or is a symlink or device file. Report the offending entries. This is a
    path-traversal guard -- do not work around it.
 3. Extract into `<run>` (above) -- never into the project, and never straight
    into `handoff-ingest\` itself. In multi-bundle mode each archive gets its own
-   folder under `<run>` instead (see there).
+   folder under `<run>` instead (see there). Entries in a collision group are
+   extracted as "Names that differ only by case" says, never by a plain extract alone.
 4. Expect this layout: `handoff/HANDOFF.md`, `handoff/manifest.json`,
    `handoff/files/...`, `handoff/at-risk.md`. If the layout differs, adapt and say
    how you interpreted it. A manifest with `"bundle": "project"` is a PROJECT
@@ -49,13 +75,16 @@ any earlier folders you see under `handoff-ingest\` and leave them alone.
    is a chat handoff.
 5. Read `manifest.json`. If `schema_version` is not 1, say so and proceed
    cautiously. Cross-check the manifest against what is actually in `files/`:
-   report files listed but missing, and files present but unlisted.
+   report files listed but missing, and files present but unlisted. Count
+   files from the archive LISTING, which a case collision cannot shrink, not
+   from the extracted folder.
 
 ### Phase 1b -- report the plan (no writes into the project yet)
 Report:
 1. Files to place, with target paths relative to the project root. Flag every file
-   that would OVERWRITE something already here, and every file whose manifest
-   `status` is `draft` or `incomplete`.
+   that would OVERWRITE something already here -- including one whose path
+   matches an existing file only when case is ignored -- and every file whose
+   manifest `status` is `draft` or `incomplete`.
 2. Any file containing a `HANDOFF-INCOMPLETE` marker.
 3. Contents of `at-risk.md`.
 4. From HANDOFF.md: counts and headings for DECISIONS and FAILED-ATTEMPTS, plus the
@@ -67,6 +96,8 @@ Report:
    mentioned without definition.
 6. Anything resembling a real secret or credential -- name it and recommend it move
    to `.env` (untracked) rather than into source control.
+7. Every case collision group: its entries, each one's size, and the name you
+   propose for each. Folder-only case differences as one line.
 
 Then ask me to confirm, and ask about anything ambiguous in batches of at most 5
 questions. Do not write into the project until I approve.
@@ -81,7 +112,8 @@ truncated or elided ("...", "rest unchanged", "same as above"). Same approval ga
 1. Copy the reconstructed files to their agreed paths. Never overwrite an existing
    file without asking about that specific file first. Preserve contents byte-exact:
    do not reformat, "improve", or complete partial code. Leave
-   `HANDOFF-INCOMPLETE` markers in place.
+   `HANDOFF-INCOMPLETE` markers in place. Place each member of a case collision
+   group from its `case-collisions` copy, under the name I approved.
 2. Append the handoff's decisions to `docs/DECISIONS.md` in this project's ADR style
    (dated, newest at top, ADR numbers continuing from what is already there).
    The template ships its example ADR-0001 commented out, so if this project has
@@ -143,6 +175,12 @@ go under it.
 ### Conflicts between chat bundles
 5. For every relative path under `files/` that two or more CHAT bundles carry,
    compare the copies by size and SHA-256 (`Get-FileHash -Algorithm SHA256`).
+   "The same path" means EXACTLY the same, case included. Paths equal only when
+   case is ignored (`files/Notes.md` in one bundle, `files/notes.md` in
+   another) are NOT a conflict, and newest-wins does not apply -- they may be
+   different files. They are a case collision group spanning bundles: keep
+   every copy, list it with the bundle each came from, and name each at the gate,
+   as Archive mode's "Names that differ only by case" says.
    - Identical bytes: not a conflict. Report only their COUNT.
    - Different bytes: a CONFLICT. The copy from the NEWEST bundle (latest in the
      order) is the one placed. Copy every older copy, unchanged, to
@@ -160,7 +198,9 @@ Report, in this order:
    would change a decision).
 3. **The conflict table**: path; for each bundle carrying it, size and the first
    12 hex digits of its SHA-256; the winner; the superseded copies' location.
-   Then the count of identical duplicates, then every flagged row.
+   Then the count of identical duplicates, then every flagged row, then every
+   case collision group that spans bundles (each entry with its bundle, size and
+   proposed name).
 4. **Knowledge files that are not byte-exact**: every `rebuilt` and `missing`
    entry, with its note -- these need the original supplied by hand.
 5. **Where the project pass lands**: `docs/imported/<source>-project/` --
