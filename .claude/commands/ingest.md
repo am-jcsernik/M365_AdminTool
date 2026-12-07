@@ -165,8 +165,13 @@ go under it.
 2. If ANY archive is rejected by the path-traversal guard, STOP THE WHOLE
    INGEST: report which archive and which entries, and write nothing into the
    project from any of them.
-3. Compare the manifests' `project` values. If they differ, stop: "these
-   bundles are from different projects", listing each archive and its value.
+3. Compare the manifests' `project` values, exactly. If they all match, say so
+   in one line. If they differ, do NOT stop: list each archive and its value,
+   and ask at the Phase 1b gate, as its own question, whether these bundles
+   are all from one project. A difference alone is not proof of a mix-up:
+   until the prompts carried a `Project name:` line (kit v1.62.0), each chat
+   made up its own label from its topic. If I say they are not one project,
+   stop and write nothing.
 4. For the project pass: `INSTRUCTIONS.md` must exist; every `knowledge` entry
    has `origin` disk, rebuilt or missing; a disk or rebuilt entry's file must
    exist under `knowledge/`, and a missing entry's must not. Report any mismatch
@@ -193,7 +198,8 @@ go under it.
 ### Phase 1b -- the merged plan (no writes into the project yet)
 Report, in this order:
 1. **The order**, as the FIRST item: a table of position, archive file name,
-   bundle kind (project / chat), manifest `project`, and `generated`.
+   bundle kind (project / chat), manifest `project`, and `generated`. If the
+   `project` values are not all identical, say so directly under the table.
 2. Each bundle's own Phase 1b report (condensed is fine; nothing omitted that
    would change a decision).
 3. **The conflict table**: path; for each bundle carrying it, size and the first
@@ -207,7 +213,9 @@ Report, in this order:
    `<source>` is `chatgpt` when the manifest's `source` names ChatGPT, else
    `claude`.
 
-Then ask me to confirm -- the ORDER explicitly. If I correct it, recompute the
+Then ask me to confirm -- the ORDER explicitly, and, when the `project` values
+differ (Phase 1a step 3), whether the bundles are all one project; a no stops
+the ingest with nothing written. If I correct the order, recompute the
 conflicts and report again before anything is written.
 
 ### Phase 2 -- write (only after my approval), multi-bundle
